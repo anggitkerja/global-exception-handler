@@ -1,7 +1,9 @@
 package com.global_exception_handler.controller;
 
+import com.global_exception_handler.dto.UserRequestDto;
 import com.global_exception_handler.model.User;
 import com.global_exception_handler.service.UserService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -23,9 +25,9 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        log.info("Processing create user request for user: {}", user.getName());
-        User createdUser = userService.createUser(user);
+    public ResponseEntity<User> createUser(@Valid @RequestBody UserRequestDto userRequestDto) {
+        log.info("Processing create user request for user: {}", userRequestDto.getName());
+        User createdUser = userService.createUser(userRequestDto);
         return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
     }
 
@@ -43,7 +45,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable String id, @RequestBody User userDetails) {
+    public ResponseEntity<User> updateUser(@PathVariable String id, @Valid @RequestBody UserRequestDto userDetails) {
         log.info("Processing update user for id: {}", id);
         User updatedUser = userService.updateUser(id, userDetails);
         return new ResponseEntity<>(updatedUser, HttpStatus.OK);

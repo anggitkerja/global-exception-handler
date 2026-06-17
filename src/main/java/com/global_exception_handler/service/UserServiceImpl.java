@@ -1,8 +1,10 @@
 package com.global_exception_handler.service;
 
+import com.global_exception_handler.dto.UserRequestDto;
 import com.global_exception_handler.model.User;
 import com.global_exception_handler.repository.UserRepository;
 import com.global_exception_handler.exception.NotFoundException;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +22,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User createUser(User user) {
-        if (user.getId() == null || user.getId().isEmpty()) {
-            user.setId(UUID.randomUUID().toString());
-        }
+    public User createUser(UserRequestDto userDto) {
+        User user = new User();
+        BeanUtils.copyProperties(userDto, user);
+        user.setId(UUID.randomUUID().toString());
         return userRepository.save(user);
     }
 
@@ -39,10 +41,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User updateUser(String id, User userDetails) {
+    public User updateUser(String id, UserRequestDto userDetails) {
         User existingUser = getUserById(id);
-        existingUser.setName(userDetails.getName());
-        existingUser.setEmail(userDetails.getEmail());
+        BeanUtils.copyProperties(userDetails, existingUser);
         return userRepository.save(existingUser);
     }
 
